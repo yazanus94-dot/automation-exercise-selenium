@@ -3,10 +3,7 @@ package pages;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 import utils.BasePage;
-import java.time.Duration;
 
 public class ProductPage extends BasePage {
 
@@ -24,25 +21,18 @@ public class ProductPage extends BasePage {
     }
 
     public ProductPage setQuantity(String qty) {
-        // Wait up to 10 seconds for the quantity box to appear
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        wait.until(ExpectedConditions.visibilityOf(quantityInput));
-        
-        quantityInput.clear();
-        quantityInput.sendKeys(qty);
+        type(quantityInput, qty);
         return this;
     }
 
     public ProductPage clickAddToCart() {
-        addToCartButton.click();
+        click(addToCartButton);
         return this;
     }
 
     public CartPage clickViewCart() {
-        // Wait for the modal popup to appear, then click the link
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        wait.until(ExpectedConditions.visibilityOf(viewCartLink));
-        viewCartLink.click();
+        click(viewCartLink);
+        waitForUrl("view_cart");
         return new CartPage(driver);
     }
 }

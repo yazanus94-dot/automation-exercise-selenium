@@ -1,0 +1,10 @@
+# Build output
+**/target/
+**/test-output/
+**/*.class
+
+# IDE and OS files
+.idea/
+*.iml
+.DS_Store
+Thumbs.db

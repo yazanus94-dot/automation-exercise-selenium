@@ -9,11 +9,15 @@ on:
 
 jobs:
   test:
+    name: Selenium Java tests (JDK 21, Chrome headless)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
       run:
         working-directory: AutomationExerciseSelenium2
+    env:
+      CI: "true"
+      MAVEN_OPTS: "-Dfile.encoding=UTF-8"
 
     steps:
       - name: Checkout repository
@@ -23,24 +27,29 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: "21"
+          cache: maven
 
-      - name: Cache Maven dependencies
-        uses: actions/cache@v4
+      - name: Install Chrome
+        uses: browser-actions/setup-chrome@v1
         with:
-          path: ~/.m2/repository
-          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
-          restore-keys: |
-            ${{ runner.os }}-maven-
+          chrome-version: stable
+
+      - name: Verify Chrome
+        run: google-chrome --version
 
       - name: Run Maven tests
-        run: mvn test -B
+        run: mvn -B -ntp clean test
 
-      - name: Publish TestNG results and ExtentReports
+      - name: Upload test reports and screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: testng-results
+          name: selenium-test-reports
+          if-no-files-found: ignore
           path: |
+            AutomationExerciseSelenium2/target/surefire-reports/
+            AutomationExerciseSelenium2/target/screenshots/
+            AutomationExerciseSelenium2/target/ExtentReport.html
             AutomationExerciseSelenium2/test-output/
-          retention-days: 7
+          retention-days: 14

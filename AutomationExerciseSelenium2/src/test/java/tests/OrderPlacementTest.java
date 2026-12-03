@@ -11,12 +11,12 @@ public class OrderPlacementTest {
 
     private WebDriver driver;
 
-    @BeforeClass
+    @BeforeClass(alwaysRun = true)
     public void setUp() {
         driver = DriverFactory.createDriver();
     }
 
-    @Test
+    @Test(description = "Guest checkout: add a product, register, pay, and confirm the order")
     public void placeOrderTest() {
         // STEP 2 & 3: Navigate directly to a specific product page.
         driver.get("https://automationexercise.com/product_details/1");
@@ -53,15 +53,16 @@ public class OrderPlacementTest {
         String message = confirmationPage.getConfirmationMessage();
         System.out.println("Order Confirmation: " + message);
 
-        // UPDATED ASSERTION LINE: The website actually says "ORDER PLACED!"
-        Assert.assertTrue(message.contains("ORDER PLACED"));
+        // The website renders "ORDER PLACED!" on the confirmation page.
+        Assert.assertTrue(
+                message.toUpperCase().contains("ORDER PLACED"),
+                "Expected an order confirmation message, but got: " + message
+        );
     }
 
-    @AfterClass
+    @AfterClass(alwaysRun = true)
     public void tearDown() {
-        if (driver != null) {
-            driver.quit();
-        }
+        DriverFactory.quitDriver();
     }
 
     // This main method bypasses Eclipse's broken TestNG GUI runner

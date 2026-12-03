@@ -5,9 +5,7 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 import utils.BasePage;
-import java.time.Duration;
 
 public class HomePage extends BasePage {
 
@@ -20,9 +18,8 @@ public class HomePage extends BasePage {
 
     public ProductPage clickOnRandomProduct() {
         // Wait for the product to be clickable
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
         wait.until(ExpectedConditions.elementToBeClickable(firstProduct));
-        
+
         // Use JavaScript to click, bypassing overlapping ads/iframes
         JavascriptExecutor js = (JavascriptExecutor) driver;
         js.executeScript("arguments[0].click();", firstProduct);

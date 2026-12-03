@@ -14,6 +14,7 @@ import utils.DriverFactory;
 
 import java.io.File;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -21,12 +22,10 @@ import java.util.Date;
 public class TestListener implements ITestListener {
 
     private static ExtentReports extent;
-    private static ExtentTest test;
-    private WebDriver driver;
+    private ExtentTest test;
 
     @Override
     public void onStart(ITestContext context) {
-        // Create the HTML report
         ExtentSparkReporter spark = new ExtentSparkReporter("target/ExtentReport.html");
         extent = new ExtentReports();
         extent.attachReporter(spark);
@@ -39,33 +38,59 @@ public class TestListener implements ITestListener {
 
     @Override
     public void onTestSuccess(ITestResult result) {
-        test.log(Status.PASS, "Test Passed: " + result.getMethod().getMethodName());
+        test.log(Status.PASS, "Test passed: " + result.getMethod().getMethodName());
+    }
+
+    @Override
+    public void onTestSkipped(ITestResult result) {
+        test.log(Status.SKIP, "Test skipped: " + result.getMethod().getMethodName());
     }
 
     @Override
     public void onTestFailure(ITestResult result) {
-        test.log(Status.FAIL, "Test Failed: " + result.getMethod().getMethodName());
-        test.log(Status.FAIL, result.getThrowable());
+        test.log(Status.FAIL, "Test failed: " + result.getMethod().getMethodName());
+        if (result.getThrowable() != null) {
+            test.log(Status.FAIL, result.getThrowable());
+        }
 
-        // Capture screenshot on failure
+        WebDriver driver = DriverFactory.getDriver();
+        if (driver == null) {
+            return;
+        }
+
         try {
-            // Note: Ensure your DriverFactory has a getDriver() method, or use a ThreadLocal variable
-            driver = DriverFactory.createDriver(); 
-            TakesScreenshot ts = (TakesScreenshot) driver;
-            File source = ts.getScreenshotAs(OutputType.FILE);
-            String timestamp = new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
-            String dest = "target/screenshots/" + result.getMethod().getMethodName() + "_" + timestamp + ".png";
-            Files.createDirectories(Paths.get("target/screenshots"));
-            Files.copy(source.toPath(), Paths.get(dest));
-            test.addScreenCaptureFromPath(dest);
+            String url = driver.getCurrentUrl();
+            String title = driver.getTitle();
+            test.log(Status.INFO, "Failure URL: " + url);
+            test.log(Status.INFO, "Failure title: " + title);
+            System.out.println("FAILURE URL: " + url);
+            System.out.println("FAILURE TITLE: " + title);
+            Path sourcePath = Paths.get("target", "failure-page.html");
+            Files.writeString(sourcePath, driver.getPageSource());
         } catch (Exception e) {
-            e.printStackTrace();
+            test.log(Status.WARNING, "Could not read failure URL/title: " + e.getMessage());
+        }
+
+        try {
+            File source = ((TakesScreenshot) driver).getScreenshotAs(OutputType.FILE);
+            Path screenshotDir = Paths.get("target", "screenshots");
+            Files.createDirectories(screenshotDir);
+
+            String timestamp = new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
+            Path destination = screenshotDir.resolve(
+                    result.getMethod().getMethodName() + "_" + timestamp + ".png"
+            );
+            Files.copy(source.toPath(), destination);
+            test.addScreenCaptureFromPath(destination.toString());
+        } catch (Exception e) {
+            test.log(Status.WARNING, "Screenshot capture failed: " + e.getMessage());
         }
     }
 
     @Override
     public void onFinish(ITestContext context) {
-        // Save the report
-        extent.flush();
+        if (extent != null) {
+            extent.flush();
+        }
     }
 }

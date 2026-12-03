@@ -31,12 +31,13 @@ public class PaymentPage extends BasePage {
 
     public OrderConfirmationPage completePayment(String name, String card,
                                                   String cvv, String month, String year) {
-        nameOnCard.sendKeys(name);
-        cardNumber.sendKeys(card);
-        cvc.sendKeys(cvv);
-        expiryMonth.sendKeys(month);
-        expiryYear.sendKeys(year);
-        payButton.click();
+        type(nameOnCard, name);
+        type(cardNumber, card);
+        type(cvc, cvv);
+        type(expiryMonth, month);
+        type(expiryYear, year);
+        click(payButton);
+        waitForUrl("payment_done");
         return new OrderConfirmationPage(driver);
     }
 }

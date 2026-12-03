@@ -13,17 +13,16 @@
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <!-- CHANGED TO 21 TO MATCH YOUR ECLIPSE ENVIRONMENT -->
-    <maven.compiler.source>21</maven.compiler.source>
-    <maven.compiler.target>21</maven.compiler.target>
+    <maven.compiler.release>21</maven.compiler.release>
+    <selenium.version>4.33.0</selenium.version>
   </properties>
 
   <dependencies>
-    <!-- 1. Selenium WebDriver -->
+    <!-- 1. Selenium WebDriver (includes Selenium Manager for driver resolution) -->
     <dependency>
         <groupId>org.seleniumhq.selenium</groupId>
         <artifactId>selenium-java</artifactId>
-        <version>4.15.0</version>
+        <version>${selenium.version}</version>
     </dependency>
 
     <!-- 2. TestNG -->
@@ -34,14 +33,7 @@
         <scope>test</scope>
     </dependency>
 
-    <!-- 3. WebDriverManager -->
-    <dependency>
-        <groupId>io.github.bonigarcia</groupId>
-        <artifactId>webdrivermanager</artifactId>
-        <version>5.6.2</version>
-    </dependency>
-
-    <!-- 4. ExtentReports -->
+    <!-- 3. ExtentReports -->
     <dependency>
         <groupId>com.aventstack</groupId>
         <artifactId>extentreports</artifactId>

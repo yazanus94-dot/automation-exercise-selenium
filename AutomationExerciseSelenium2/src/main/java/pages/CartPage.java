@@ -9,6 +9,8 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 import utils.BasePage;
 import utils.DriverFactory;
 
+import java.util.List;
+
 public class CartPage extends BasePage {
 
     @FindBy(css = "a.check_out")
@@ -17,8 +19,33 @@ public class CartPage extends BasePage {
     @FindBy(css = ".modal-body a[href='/login']")
     private WebElement registerLoginLink;
 
+    @FindBy(css = "#cart_info_table tbody tr")
+    private List<WebElement> cartRows;
+
+    @FindBy(css = "#cart_info_table tbody tr td.cart_description h4 a")
+    private List<WebElement> cartProductNames;
+
+    @FindBy(css = "#cart_info_table tbody tr td.cart_quantity button")
+    private List<WebElement> cartQuantities;
+
     public CartPage(WebDriver driver) {
         super(driver);
+    }
+
+    public boolean hasItems() {
+        return !cartRows.isEmpty();
+    }
+
+    public int getItemCount() {
+        return cartRows.size();
+    }
+
+    public String getFirstProductName() {
+        return textOf(cartProductNames.get(0));
+    }
+
+    public String getFirstQuantity() {
+        return textOf(cartQuantities.get(0));
     }
 
     /**

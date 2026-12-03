@@ -16,8 +16,26 @@ public class ProductPage extends BasePage {
     @FindBy(css = ".modal-body a[href='/view_cart']")
     private WebElement viewCartLink;
 
+    @FindBy(css = ".product-information h2")
+    private WebElement productName;
+
+    @FindBy(css = ".product-information span span")
+    private WebElement productPrice;
+
     public ProductPage(WebDriver driver) {
         super(driver);
+    }
+
+    public boolean isLoaded() {
+        return isDisplayed(quantityInput) && isDisplayed(addToCartButton);
+    }
+
+    public String getProductName() {
+        return textOf(productName);
+    }
+
+    public String getProductPrice() {
+        return textOf(productPrice);
     }
 
     public ProductPage setQuantity(String qty) {

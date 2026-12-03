@@ -1,5 +1,6 @@
 package utils;
 
+import org.openqa.selenium.By;
 import org.openqa.selenium.ElementClickInterceptedException;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.NoSuchElementException;
@@ -15,6 +16,19 @@ import org.openqa.selenium.support.ui.WebDriverWait;
  * does not configure an implicit wait, so waits are predictable and composable.
  */
 public abstract class BasePage {
+
+    /** Only verified advertising containers are removed; genuine obstructions still fail. */
+    private static final By[] KNOWN_AD_OVERLAYS = {
+            By.cssSelector("iframe[id^='aswift_']"),
+            By.cssSelector("iframe[name^='aswift_']"),
+            By.cssSelector("iframe[src*='doubleclick.net']"),
+            By.cssSelector("iframe[src*='googleads']"),
+            By.cssSelector("ins.adsbygoogle"),
+            By.id("google_vignette"),
+            By.cssSelector("[id^='google_vignette']"),
+            By.cssSelector("iframe[id^='google_ads_iframe']"),
+            By.cssSelector("div[id^='google_ads_iframe']")
+    };
 
     protected final WebDriver driver;
     protected final WebDriverWait wait;
@@ -37,12 +51,28 @@ public abstract class BasePage {
         WebElement target = clickable(element);
         ((JavascriptExecutor) driver).executeScript(
                 "arguments[0].scrollIntoView({block: 'center', inline: 'center'});", target);
+
+        dismissKnownAdOverlays();
         try {
             target.click();
-        } catch (ElementClickInterceptedException e) {
-            // Public pages occasionally overlay ads on top of controls. A JS click
-            // keeps the assertion meaningful without depending on ad layout.
-            ((JavascriptExecutor) driver).executeScript("arguments[0].click();", target);
+        } catch (ElementClickInterceptedException firstAttempt) {
+            // One justified retry: remove a verified ad container that appeared
+            // after the initial check, then perform a normal Selenium click again.
+            // Any other obstruction still fails the test.
+            dismissKnownAdOverlays();
+            target.click();
+        }
+    }
+
+    protected void dismissKnownAdOverlays() {
+        for (By by : KNOWN_AD_OVERLAYS) {
+            for (WebElement overlay : driver.findElements(by)) {
+                try {
+                    ((JavascriptExecutor) driver).executeScript("arguments[0].remove();", overlay);
+                } catch (RuntimeException ignored) {
+                    // A stale/removed overlay is already in the desired state.
+                }
+            }
         }
     }
 

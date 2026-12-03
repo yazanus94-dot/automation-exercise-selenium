@@ -87,7 +87,13 @@ green build. A failing assertion fails the job.
 | ExtentReports dashboard | `target/ExtentReport.html` |
 | Failure screenshots | `target/screenshots/` |
 
-## Covered scenario
+## Covered scenarios
+
+`ProductCatalogTest` (3 independent tests, no account or payment):
+
+1. Home page loads the featured product catalogue.
+2. Product details expose name, price, quantity, and add-to-cart controls.
+3. Adding quantity `2` results in the correct product and quantity in the cart.
 
 `OrderPlacementTest` performs a guest checkout: open a product, set quantity,
 add to cart, proceed through login/registration, complete payment with test
@@ -97,11 +103,17 @@ data, and assert the `ORDER PLACED` confirmation.
 
 - The suite depends on a public third-party site; upstream UI or availability
   changes can fail the test without any local code change.
-- One end-to-end scenario only; there is no parallel cross-browser matrix yet.
+- No parallel cross-browser matrix yet.
 - The test registers a disposable account on each run using a timestamped email.
 - Payment data is fake test data; no real transaction is performed.
 - The site is not controlled by this repository, so results are not a guarantee
   of the site's quality.
+- Verified advertising containers are removed before a click, with one normal
+  retry. Genuine obstructions still fail; clicks are never forced via generic
+  JavaScript.
+- Selenium 4.33 may log a CDP-version warning for newer Chrome builds. The
+  project uses WebDriver, not Chrome DevTools Protocol, so no CDP dependency is
+  added to silence it.
 
 ## License
 

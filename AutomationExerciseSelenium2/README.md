@@ -10,11 +10,14 @@ screenshots.
 > (TypeScript) and Cypress (JavaScript); this repository demonstrates the same
 > testing approach in Java/Selenium.
 
-## Covered scenario
+## Covered scenarios
 
 | Test | Flow |
 |---|---|
-| `OrderPlacementTest` | Product selection → add to cart → checkout → login/register → payment → order confirmation |
+| `ProductCatalogTest.homepageLoads` | Home page and featured catalogue load |
+| `ProductCatalogTest.productDetailsShowCoreFields` | Product name, price, quantity, and add-to-cart |
+| `ProductCatalogTest.addProductToCart` | Quantity `2` is preserved in the cart |
+| `OrderPlacementTest` | Product → cart → checkout → login/register → payment → order confirmation |
 
 ## Project structure
 
@@ -186,9 +189,12 @@ public class NewTest {
 
 - The suite depends on a public third-party site; upstream UI or availability
   changes can fail the test without a local code change.
-- One end-to-end scenario only; no cross-browser or parallel matrix yet.
-- A disposable account is registered on each run with a timestamped email.
+- No cross-browser or parallel matrix yet.
+- The checkout test registers a disposable account with a timestamped email;
+  the three catalog tests do not register an account.
 - Payment data is fake test data; no real transaction is performed.
+- Verified ad containers are removed before clicking, with one normal retry.
+  Other obstructions fail the test; generic JavaScript clicks are not used.
 
 ## License
 

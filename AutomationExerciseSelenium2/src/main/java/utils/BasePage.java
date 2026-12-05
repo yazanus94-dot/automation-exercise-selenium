@@ -54,12 +54,15 @@ public abstract class BasePage {
 
         dismissKnownAdOverlays();
         try {
+            verifyClickTarget(target);
             target.click();
         } catch (ElementClickInterceptedException firstAttempt) {
             // One justified retry: remove a verified ad container that appeared
             // after the initial check, then perform a normal Selenium click again.
             // Any other obstruction still fails the test.
+            logBlockingElement(target);
             dismissKnownAdOverlays();
+            verifyClickTarget(target);
             target.click();
         }
     }
@@ -74,6 +77,43 @@ public abstract class BasePage {
                     // desired state. Other WebDriver failures must stay visible.
                 }
             }
+        }
+    }
+
+    /**
+     * Verifies that the target element is the topmost element at its click point.
+     * Throws ElementClickInterceptedException with diagnostic details if another element
+     * would receive the click.
+     */
+    private void verifyClickTarget(WebElement target) {
+        String hitTest = (String) ((JavascriptExecutor) driver).executeScript(
+                "var el = arguments[0];" +
+                "var rect = el.getBoundingClientRect();" +
+                "var x = rect.left + rect.width / 2;" +
+                "var y = rect.top + rect.height / 2;" +
+                "var top = document.elementFromPoint(x, y);" +
+                "if (top === el) return null;" +
+                "return top ? top.tagName + '#' + top.id + '.' + top.className + ' outerHTML:' + top.outerHTML.substring(0,200) : 'null';",
+                target);
+        if (hitTest != null && !hitTest.isEmpty()) {
+            throw new ElementClickInterceptedException(
+                    "Click intercepted by element: " + hitTest);
+        }
+    }
+
+    private void logBlockingElement(WebElement target) {
+        try {
+            String info = (String) ((JavascriptExecutor) driver).executeScript(
+                    "var el = arguments[0];" +
+                    "var rect = el.getBoundingClientRect();" +
+                    "var x = rect.left + rect.width / 2;" +
+                    "var y = rect.top + rect.height / 2;" +
+                    "var top = document.elementFromPoint(x, y);" +
+                    "return top ? {tag: top.tagName, id: top.id, class: top.className, html: top.outerHTML.substring(0,300)} : null;",
+                    target);
+            System.err.println("Blocking element at click point: " + info);
+        } catch (Exception ignored) {
+            // Diagnostic logging must not mask the original failure.
         }
     }
 

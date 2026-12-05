@@ -4,9 +4,7 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 import utils.BasePage;
-import java.time.Duration;
 
 public class LoginPage extends BasePage {
 
@@ -57,24 +55,23 @@ public class LoginPage extends BasePage {
 
     public void registerNewUser() {
         // 1. Fill out initial signup form
-        signupName.sendKeys("Test User");
-        signupEmail.sendKeys("testuser" + System.currentTimeMillis() + "@test.com");
-        signupButton.click();
+        type(signupName, "Test User");
+        type(signupEmail, "testuser" + System.currentTimeMillis() + "@example.com");
+        click(signupButton);
 
-        // 2. Fill out detailed form
-        password.sendKeys("Password123");
-        firstName.sendKeys("Test");
-        lastName.sendKeys("User");
-        address1.sendKeys("123 Test Street");
-        state.sendKeys("Test State");
-        city.sendKeys("Test City");
-        zipcode.sendKeys("12345");
-        mobileNumber.sendKeys("1234567890");
-        createAccountButton.click();
+        // 2. Fill out detailed form once it is rendered
+        wait.until(ExpectedConditions.visibilityOf(password));
+        type(password, "Password123");
+        type(firstName, "Test");
+        type(lastName, "User");
+        type(address1, "123 Test Street");
+        type(state, "Test State");
+        type(city, "Test City");
+        type(zipcode, "12345");
+        type(mobileNumber, "1234567890");
+        click(createAccountButton);
 
         // 3. Wait for the 'Continue' button to appear, then click it
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        wait.until(ExpectedConditions.visibilityOf(continueButton));
-        continueButton.click();
+        click(continueButton);
     }
 }

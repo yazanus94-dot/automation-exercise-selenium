@@ -15,6 +15,6 @@ public class OrderConfirmationPage extends BasePage {
     }
 
     public String getConfirmationMessage() {
-        return confirmationMessage.getText();
+        return textOf(confirmationMessage);
     }
 }

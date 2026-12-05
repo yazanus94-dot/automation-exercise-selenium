@@ -15,7 +15,8 @@ public class CheckoutPage extends BasePage {
     }
 
     public PaymentPage clickPlaceOrder() {
-        placeOrderButton.click();
+        click(placeOrderButton);
+        waitForUrl("payment");
         return new PaymentPage(driver);
     }
 }

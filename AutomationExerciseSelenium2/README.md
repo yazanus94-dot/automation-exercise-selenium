@@ -1,7 +1,7 @@
 # AutomationExercise Selenium 2 — Java TestNG Framework
 
 End-to-end web test automation for [automationexercise.com](https://automationexercise.com/),
-built with **Java 21**, **Selenium WebDriver 4.33**, **TestNG**, **Maven**, and
+built with **Java 21**, **Selenium WebDriver 4.54**, **TestNG**, **Maven**, and
 **ExtentReports**. The project demonstrates the Page Object Model, explicit
 waits, a thread-local driver lifecycle, CI-aware headless Chrome, and failure
 screenshots.
@@ -112,6 +112,25 @@ requests to `master`:
 
 Tests are not skipped or retried to manufacture a green build.
 
+### Verified locally
+
+```text
+JDK:      Temurin 21.0.13.1+2
+Maven:    3.9.16
+Chrome:   158.0.8127.108 (stable)
+Selenium: 4.54.0
+Command:  mvn -B -ntp clean test (CI=true, headless)
+Result:   4 tests run, 0 failures, 0 errors, 0 skipped
+```
+
+The four scenarios were verified independently: home page/catalogue, product
+details fields, quantity-preserving add-to-cart, and guest registration through
+payment to order confirmation. Selenium 4.54.0 officially supports CDP v158, so
+no CDP compatibility warning was observed with Chrome 158. The only logging
+notice was SLF4J's expected "NOP logger" message. The suite still depends on the
+public `automationexercise.com` demo site; an upstream outage can fail a run
+without any local code change.
+
 ## Reporting
 
 | Report | Location |
@@ -181,7 +200,7 @@ public class NewTest {
 
 | Dependency | Version | Purpose |
 |---|---|---|
-| `selenium-java` | 4.33.0 | WebDriver API and Selenium Manager |
+| `selenium-java` | 4.54.0 | WebDriver API and Selenium Manager |
 | `testng` | 7.8.0 | Test framework |
 | `extentreports` | 5.1.1 | HTML reporting |
 

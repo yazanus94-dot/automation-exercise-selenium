@@ -69,8 +69,9 @@ public abstract class BasePage {
             for (WebElement overlay : driver.findElements(by)) {
                 try {
                     ((JavascriptExecutor) driver).executeScript("arguments[0].remove();", overlay);
-                } catch (RuntimeException ignored) {
-                    // A stale/removed overlay is already in the desired state.
+                } catch (StaleElementReferenceException ignored) {
+                    // The overlay was already detached by the page; that is the
+                    // desired state. Other WebDriver failures must stay visible.
                 }
             }
         }

@@ -3,7 +3,7 @@
 [![CI](https://github.com/yazanus94-dot/automation-exercise-selenium/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/yazanus94-dot/automation-exercise-selenium/actions/workflows/ci.yml)
 
 End-to-end UI automation for [automationexercise.com](https://automationexercise.com/),
-written in **Java 21** with **Selenium WebDriver 4.33**, **TestNG**, **Maven**,
+written in **Java 21** with **Selenium WebDriver 4.54**, **TestNG**, **Maven**,
 and **ExtentReports**.
 
 The repository demonstrates a small but production-shaped Page Object Model
